@@ -31,6 +31,13 @@ check "GET returns its description" "Frame room" "$(field web description)"
 check "GET returns its short link (localhost:<port> off port 80)" "http://localhost:$port/web" "$(field web link)"
 check "page has the filter box" 1 "$(curl -s -H 'Host: to' "$B/" | grep -c 'class=filter')"
 check "page shows the description" 1 "$(curl -s -H 'Host: to' "$B/" | grep -c 'class=d>Frame room')"
+# Which of the add form and the New Link button a page shows, leaving out the hidden one.
+add_ui() {
+  curl -s -H 'Host: to' "$@" | grep -o -e '<form class=add[^>]*>' -e '<button type=button class=new[^>]*>' |
+    grep -v hidden | sed -e 's/^<form.*/form/' -e 's/^<button.*/button/' | paste -sd ' ' -
+}
+check "page keeps the add form behind New Link" button "$(add_ui "$B/")"
+check "unknown name opens the add form" form "$(add_ui "$B/nope")"
 check "page links the app icon" 1 "$(curl -s -H 'Host: to' "$B/" | grep -c 'rel=icon href=/_/icon.png')"
 check "app icon is a PNG" "200 image/png" "$(curl -s -o /dev/null -w '%{http_code} %{content_type}' -H 'Host: to' "$B/_/icon.png")"
 created="$(field web created)"
@@ -56,6 +63,7 @@ fi
 
 check "form adds a link" 303 "$(code -d 'name=doc&url=https://example.com&description=Spec' "$B/_/add")"
 check "form refuses an existing name" 400 "$(code -d 'name=doc&url=https://example.com' "$B/_/add")"
+check "refused save keeps the add form open" form "$(add_ui -d 'name=doc&url=https://example.com' "$B/_/add")"
 check "form renames a link" 303 "$(code -d 'old=doc&name=spec&url=https://example.com/v2' "$B/_/add")"
 check "renamed link moved" "404 200" "$(code "$B/_/api/links/doc") $(code "$B/_/api/links/spec")"
 check "form post from another site refused" 403 "$(code -H 'Origin: https://other.example' -d 'name=x&url=http://a' "$B/_/add")"
@@ -79,6 +87,7 @@ if [[ -n $lan ]]; then
   check "another device gets the page" 200 "$(status "$N/")"
   check "page for another device has no add form" 0 "$(curl -s "$N/" | grep -c 'class=add')"
   check "page for another device has no edit button" 0 "$(curl -s "$N/" | grep -c 'class=edit')"
+  check "page for another device has no New Link button" 0 "$(curl -s "$N/" | grep -c 'class=new')"
   check "page names the address the device used" 1 "$(curl -s "$N/" | grep -c "http://$lan:7798/&lt;name&gt;")"
   redirect() { curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$@"; }
   check "localhost link redirects to the Mac's address" "302 http://$lan:4390/a?x=1" "$(redirect "$N/web/a?x=1")"
