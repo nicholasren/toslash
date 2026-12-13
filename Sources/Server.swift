@@ -450,7 +450,7 @@ private func page(_ links: [(name: String, link: Link)], _ view: PageView, messa
     .n{display:flex;align-items:baseline;gap:10px} .d{font-size:13px}
     .u{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     /* Opacity, not display or visibility, so rows keep their height and Tab still reaches the buttons. */
-    @media (hover:hover){.u,td.c,td.x>*{opacity:0} tr:hover :is(.u,td.c,td.x>*),tr:focus-within :is(.u,td.c,td.x>*){opacity:1}}
+    .u,td.c,td.x>*{opacity:0} tr:hover :is(.u,td.c,td.x>*),tr:focus-within :is(.u,td.c,td.x>*){opacity:1}
     td.c{color:var(--mute);font-size:13px;white-space:nowrap}
     @media (max-width:600px){td.c{display:none}}
     .dot{display:inline-block;width:8px;height:8px;border-radius:50%} .up{background:var(--up)} .down{background:var(--down)}
