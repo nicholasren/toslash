@@ -1,6 +1,6 @@
 cask "toslash" do
-  version "0.1.2"
-  sha256 "4132dc93982a4ea3489a38bbc3e1bd571621ea2a78665ede89173b3584ecf823"
+  version "0.1.3"
+  sha256 "3de94a235cffc1bc1c58201f952b80b94da42748be9e056e8624d2ea0762efa8"
 
   url "https://github.com/nicholasren/toslash/releases/download/v#{version}/ToSlash-#{version}.dmg"
   name "ToSlash"
