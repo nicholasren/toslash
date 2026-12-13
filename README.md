@@ -11,7 +11,7 @@ on your home network, or a page an AI agent made for you last week.
 Extra path and query pass through: `to/api/users?id=7` opens
 `http://localhost:4390/users?id=7`.
 
-![The to/ page: each link with its description and a green or red dot for local targets; the hovered row also shows its URL, date added, edit and remove](docs/to-page.png)
+![The to/ page: a filter box and a New Link button above the list, then each link with its description and a green or red dot for local targets; the hovered row also shows its URL, date added, edit and remove](docs/to-page.png)
 
 ## Install
 
@@ -79,8 +79,10 @@ it. macOS asks for an administrator password. Without this line, use
 
 ## Use
 
-Open `http://to/` to add, edit, rename and remove links. Visiting a name that
-does not exist yet opens the add form with the name filled in.
+Open `http://to/` to add, edit, rename and remove links. The add form stays
+hidden until you press **New Link**, or **edit** on a link; Escape or Cancel
+hides it again. Visiting a name that does not exist yet opens the add form with
+the name filled in.
 
 The menu bar icon starts, stops and restarts the server, and turns Open at
 Login and Allow Other Devices on or off.

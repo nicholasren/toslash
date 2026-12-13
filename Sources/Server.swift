@@ -416,23 +416,30 @@ private func page(_ links: [(name: String, link: Link)], _ view: PageView, messa
         ? "\(esc(view.site))/&lt;name&gt; redirects to the saved URL. Extra path and query are passed through."
         : "http://\(esc(view.site))/&lt;name&gt; redirects to the saved URL. Extra path and query are passed through. "
             + "Links can be changed only on the Mac running ToSlash."
+    // The form stays behind New Link unless it holds something to show: a missing name to add, or a save that failed.
+    let formOpen = !(message + name + url + description + old).isEmpty
     let addForm = """
-    <form class=add method=post action=/_/add><input type=hidden name=old value="\(esc(old))">
+    <form class=add method=post action=/_/add\(formOpen ? "" : " hidden")><input type=hidden name=old value="\(esc(old))">
     <input name=name placeholder=name value="\(esc(name))" required><input name=url placeholder="http://localhost:3000 or https://claude.ai/..." value="\(esc(url))" required>
-    <button class=save>Save</button><button type=button class=cancel hidden>Cancel</button>
+    <button class=save>Save</button><button type=button class=cancel>Cancel</button>
     <input name=description placeholder="description (optional)" value="\(esc(description))"></form>
     """
+    let newButton = view.editable ? "<button type=button class=new\(formOpen ? " hidden" : "")>New Link</button>" : ""
+    let filterBox = rows.isEmpty ? "" : "<input type=search class=filter placeholder=\"Filter links (press /)\" aria-label=\"Filter links\">"
     let editScript = """
     <script>
     const f = document.querySelector('form.add');
     const [old, name, url, about] = ['old', 'name', 'url', 'description'].map(k => f.elements.namedItem(k));
-    const save = f.querySelector('.save'), cancel = f.querySelector('.cancel');
-    const editing = on => { save.textContent = on ? 'Update' : 'Save'; cancel.hidden = !on; };
+    const save = f.querySelector('.save'), cancel = f.querySelector('.cancel'), add = document.querySelector('.new');
+    const show = on => { f.hidden = !on; add.hidden = on; };
+    const editing = on => { save.textContent = on ? 'Update' : 'Save'; };
+    add.onclick = () => { show(true); name.focus(); };
     for (const b of document.querySelectorAll('.edit')) b.onclick = () => {
       old.value = name.value = b.dataset.name; url.value = b.dataset.url; about.value = b.dataset.description;
-      editing(true); scrollTo(0, 0); url.focus(); url.select();
+      editing(true); show(true); scrollTo(0, 0); url.focus(); url.select();
     };
-    cancel.onclick = () => { old.value = name.value = url.value = about.value = ''; editing(false); };
+    // Hiding the form drops focus to the page itself, so New Link takes it back for the keyboard.
+    cancel.onclick = () => { old.value = name.value = url.value = about.value = ''; editing(false); show(false); add.focus(); };
     f.onkeydown = e => { if (e.key === 'Escape') cancel.onclick(); };
     editing(!!old.value);
     </script>
@@ -454,15 +461,15 @@ private func page(_ links: [(name: String, link: Link)], _ view: PageView, messa
     td.c{color:var(--mute);font-size:13px;white-space:nowrap}
     @media (max-width:600px){td.c{display:none}}
     .dot{display:inline-block;width:8px;height:8px;border-radius:50%} .up{background:var(--up)} .down{background:var(--down)}
-    form.add{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0} input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+    form.add{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0} form.add[hidden]{display:none} input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
     input[name=name]{width:140px} input[name=url]{flex:1;min-width:220px} input[name=description]{flex-basis:100%}
     button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
     td form{margin:0} td button{padding:2px 8px;font-size:13px;color:var(--mute)} .err{color:var(--down)}
-    input.filter{width:100%;box-sizing:border-box;margin:0 0 4px}
+    .bar{display:flex;gap:8px;margin:0 0 4px} .bar .filter{flex:1;min-width:0}
     </style>
     <h1><img src=\(iconPath) alt="">ToSlash</h1><p>\(message.isEmpty ? intro : message)</p>
     \(view.editable ? addForm : "")
-    \(rows.isEmpty ? "" : "<input type=search class=filter placeholder=\"Filter links (press /)\" aria-label=\"Filter links\">")
+    \(filterBox + newButton == "" ? "" : "<div class=bar>\(filterBox)\(newButton)</div>")
     <table>\(rows.isEmpty ? "<tr><td>No links yet.</td></tr>" : rows)</table>
     \(view.editable ? editScript : "")
     <script>
