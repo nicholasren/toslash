@@ -404,11 +404,11 @@ private func page(_ links: [(name: String, link: Link)], _ view: PageView, messa
         let (n, u, d) = (esc(entry.name), esc(entry.link.url), esc(entry.link.description ?? ""))
         let about = d.isEmpty ? "" : "<div class=d>\(d)</div>"
         let controls = view.editable ? """
-        <td><button type=button class=edit data-name="\(n)" data-url="\(u)" data-description="\(d)">edit</button></td>\
-        <td><form method=post action=/_/rm><input type=hidden name=name value="\(n)"><button>remove</button></form></td>
+        <td class=x><button type=button class=edit data-name="\(n)" data-url="\(u)" data-description="\(d)">edit</button></td>\
+        <td class=x><form method=post action=/_/rm><input type=hidden name=name value="\(n)"><button>remove</button></form></td>
         """ : ""
         return """
-        <tr><td>\(dot)</td><td class=l><a href="/\(n)">\(n)</a>\(about)<div class=u>\(u)</div></td>\
+        <tr><td>\(dot)</td><td class=l><div class=n><a href="/\(n)">\(n)</a><span class=u>\(u)</span></div>\(about)</td>\
         <td class=c>\(day.string(from: entry.link.created))</td>\(controls)</tr>
         """
     }.joined()
@@ -446,8 +446,11 @@ private func page(_ links: [(name: String, link: Link)], _ view: PageView, messa
     body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:860px;margin:32px auto;padding:0 16px}
     h1{font-size:20px;margin:0 0 4px;display:flex;align-items:center;gap:8px} h1 img{width:28px;height:28px} p{color:var(--mute);margin:0 0 20px}
     table{width:100%;border-collapse:collapse} td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
-    a{color:var(--accent);text-decoration:none;font-weight:600} td.l{width:100%}
-    .d{font-size:13px} .u{color:var(--mute);word-break:break-all;font-size:12px}
+    a{color:var(--accent);text-decoration:none;font-weight:600} td.l{width:100%;max-width:0}
+    .n{display:flex;align-items:baseline;gap:10px} .d{font-size:13px}
+    .u{flex:1;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    /* Opacity, not display or visibility, so rows keep their height and Tab still reaches the buttons. */
+    .u,td.c,td.x>*{opacity:0} tr:hover :is(.u,td.c,td.x>*),tr:focus-within :is(.u,td.c,td.x>*){opacity:1}
     td.c{color:var(--mute);font-size:13px;white-space:nowrap}
     @media (max-width:600px){td.c{display:none}}
     .dot{display:inline-block;width:8px;height:8px;border-radius:50%} .up{background:var(--up)} .down{background:var(--down)}

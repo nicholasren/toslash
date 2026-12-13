@@ -6,12 +6,12 @@ on your home network, or a page an AI agent made for you last week.
 
 - `to/api` opens `http://localhost:4390`, so you stop guessing which port runs which app.
 - `to/roadmap` opens a hosted page, such as a Claude artifact, that would otherwise be lost in chat history.
-- `to/` lists every link with its description, the date it was added, and a live dot: green when a local or LAN target answers, red when it does not.
+- `to/` lists every link with its description and a live dot: green when a local or LAN target answers, red when it does not. Hover a row, or Tab into it, to see its URL and the date it was added, with edit and remove.
 
 Extra path and query pass through: `to/api/users?id=7` opens
 `http://localhost:4390/users?id=7`.
 
-![The to/ page: each link with its description, URL and date added, and a green or red dot for local targets](docs/to-page.png)
+![The to/ page: each link with its description and a green or red dot for local targets; the hovered row also shows its URL, date added, edit and remove](docs/to-page.png)
 
 ## Install
 
