@@ -448,7 +448,7 @@ private func page(_ links: [(name: String, link: Link)], _ view: PageView, messa
     table{width:100%;border-collapse:collapse} td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
     a{color:var(--accent);text-decoration:none;font-weight:600} td.l{width:100%;max-width:0}
     .n{display:flex;align-items:baseline;gap:10px} .d{font-size:13px}
-    .u{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .u{flex:1;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     /* Opacity, not display or visibility, so rows keep their height and Tab still reaches the buttons. */
     .u,td.c,td.x>*{opacity:0} tr:hover :is(.u,td.c,td.x>*),tr:focus-within :is(.u,td.c,td.x>*){opacity:1}
     td.c{color:var(--mute);font-size:13px;white-space:nowrap}
